@@ -1,0 +1,930 @@
+{
+ "updated_at": "2026-12-11T03:40:00+08:00",
+ "vendors": [
+  {
+   "id": "demo-1",
+   "name": "（範例）月光蚵仔煎",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "B排|11"
+   ]
+  },
+  {
+   "id": "demo-2",
+   "name": "（範例）月光蚵仔煎2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "一排|3",
+    "一排|4"
+   ]
+  },
+  {
+   "id": "demo-3",
+   "name": "（範例）月光蚵仔煎3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "十二排|18"
+   ]
+  },
+  {
+   "id": "demo-4",
+   "name": "（範例）阿旺烤魷魚",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十一排|17",
+    "十一排|18"
+   ]
+  },
+  {
+   "id": "demo-5",
+   "name": "（範例）阿旺烤魷魚2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "十排|9"
+   ]
+  },
+  {
+   "id": "demo-6",
+   "name": "（範例）阿旺烤魷魚3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "一排|10"
+   ]
+  },
+  {
+   "id": "demo-7",
+   "name": "（範例）古早味豆花",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "二十一排|41"
+   ]
+  },
+  {
+   "id": "demo-8",
+   "name": "（範例）古早味豆花2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十一排|26"
+   ]
+  },
+  {
+   "id": "demo-9",
+   "name": "（範例）古早味豆花3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "二十三排|2"
+   ]
+  },
+  {
+   "id": "demo-10",
+   "name": "（範例）小巷鹽酥雞",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十九排|35"
+   ]
+  },
+  {
+   "id": "demo-11",
+   "name": "（範例）小巷鹽酥雞2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "二十二排|20"
+   ]
+  },
+  {
+   "id": "demo-12",
+   "name": "（範例）小巷鹽酥雞3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "二排|10"
+   ]
+  },
+  {
+   "id": "demo-13",
+   "name": "（範例）熱呼呼滷味",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十一排|30"
+   ]
+  },
+  {
+   "id": "demo-14",
+   "name": "（範例）熱呼呼滷味2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "15排|3"
+   ]
+  },
+  {
+   "id": "demo-15",
+   "name": "（範例）熱呼呼滷味3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "五排|17",
+    "五排|18"
+   ]
+  },
+  {
+   "id": "demo-16",
+   "name": "（範例）花生糖捲冰",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "八排|27",
+    "八排|28"
+   ]
+  },
+  {
+   "id": "demo-17",
+   "name": "（範例）花生糖捲冰2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五"
+   ],
+   "stall_keys": [
+    "四排|14"
+   ]
+  },
+  {
+   "id": "demo-18",
+   "name": "（範例）花生糖捲冰3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "五排|21",
+    "五排|22"
+   ]
+  },
+  {
+   "id": "demo-19",
+   "name": "（範例）炭香烤玉米",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "36排|7"
+   ]
+  },
+  {
+   "id": "demo-20",
+   "name": "（範例）炭香烤玉米2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十四排|36"
+   ]
+  },
+  {
+   "id": "demo-21",
+   "name": "（範例）炭香烤玉米3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十九排|7",
+    "十九排|8"
+   ]
+  },
+  {
+   "id": "demo-22",
+   "name": "（範例）木瓜牛奶屋",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "十六排|20",
+    "十六排|21"
+   ]
+  },
+  {
+   "id": "demo-23",
+   "name": "（範例）木瓜牛奶屋2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "十排|3"
+   ]
+  },
+  {
+   "id": "demo-24",
+   "name": "（範例）木瓜牛奶屋3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週日"
+   ],
+   "stall_keys": [
+    "八排|3"
+   ]
+  },
+  {
+   "id": "demo-25",
+   "name": "（範例）麻辣鴨血站",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五"
+   ],
+   "stall_keys": [
+    "十四排|16"
+   ]
+  },
+  {
+   "id": "demo-26",
+   "name": "（範例）麻辣鴨血站2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "八排|10"
+   ]
+  },
+  {
+   "id": "demo-27",
+   "name": "（範例）麻辣鴨血站3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "十七排|23",
+    "十七排|24"
+   ]
+  },
+  {
+   "id": "demo-28",
+   "name": "（範例）銅板蔥油餅",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "一排|18"
+   ]
+  },
+  {
+   "id": "demo-29",
+   "name": "（範例）銅板蔥油餅2",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "15排|21"
+   ]
+  },
+  {
+   "id": "demo-30",
+   "name": "（範例）銅板蔥油餅3",
+   "category": "美食",
+   "products": "招牌餐點、飲料",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五"
+   ],
+   "stall_keys": [
+    "十一排|10",
+    "十一排|11"
+   ]
+  },
+  {
+   "id": "demo-31",
+   "name": "（範例）星空飾品",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "一排|20",
+    "一排|21"
+   ]
+  },
+  {
+   "id": "demo-32",
+   "name": "（範例）星空飾品2",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "二十二排|22"
+   ]
+  },
+  {
+   "id": "demo-33",
+   "name": "（範例）星空飾品3",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "A排|18",
+    "A排|19"
+   ]
+  },
+  {
+   "id": "demo-34",
+   "name": "（範例）好穿襪子舖",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "十七排|32",
+    "十七排|33"
+   ]
+  },
+  {
+   "id": "demo-35",
+   "name": "（範例）好穿襪子舖2",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "B排|15"
+   ]
+  },
+  {
+   "id": "demo-36",
+   "name": "（範例）好穿襪子舖3",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "八排|31"
+   ]
+  },
+  {
+   "id": "demo-37",
+   "name": "（範例）手機殼小舖",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "二十排|36"
+   ]
+  },
+  {
+   "id": "demo-38",
+   "name": "（範例）手機殼小舖2",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "九排|5"
+   ]
+  },
+  {
+   "id": "demo-39",
+   "name": "（範例）手機殼小舖3",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十六排|35"
+   ]
+  },
+  {
+   "id": "demo-40",
+   "name": "（範例）夜貓服飾",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "四排|32"
+   ]
+  },
+  {
+   "id": "demo-41",
+   "name": "（範例）夜貓服飾2",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "15排|15"
+   ]
+  },
+  {
+   "id": "demo-42",
+   "name": "（範例）夜貓服飾3",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "六排|21",
+    "六排|22"
+   ]
+  },
+  {
+   "id": "demo-43",
+   "name": "（範例）香氛小物",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週日"
+   ],
+   "stall_keys": [
+    "七排|29",
+    "七排|30"
+   ]
+  },
+  {
+   "id": "demo-44",
+   "name": "（範例）香氛小物2",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "B排|22"
+   ]
+  },
+  {
+   "id": "demo-45",
+   "name": "（範例）香氛小物3",
+   "category": "百貨",
+   "products": "生活小物",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "二十一排|46"
+   ]
+  },
+  {
+   "id": "demo-46",
+   "name": "（範例）射氣球樂園",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六"
+   ],
+   "stall_keys": [
+    "十一排|2"
+   ]
+  },
+  {
+   "id": "demo-47",
+   "name": "（範例）射氣球樂園2",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五"
+   ],
+   "stall_keys": [
+    "三排|30"
+   ]
+  },
+  {
+   "id": "demo-48",
+   "name": "（範例）射氣球樂園3",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "十一排|22"
+   ]
+  },
+  {
+   "id": "demo-49",
+   "name": "（範例）套圈圈王",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六"
+   ],
+   "stall_keys": [
+    "36排|4"
+   ]
+  },
+  {
+   "id": "demo-50",
+   "name": "（範例）套圈圈王2",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六"
+   ],
+   "stall_keys": [
+    "30排|2"
+   ]
+  },
+  {
+   "id": "demo-51",
+   "name": "（範例）套圈圈王3",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六"
+   ],
+   "stall_keys": [
+    "二十二排|28",
+    "二十二排|29"
+   ]
+  },
+  {
+   "id": "demo-52",
+   "name": "（範例）撈金魚",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "六排|26"
+   ]
+  },
+  {
+   "id": "demo-53",
+   "name": "（範例）撈金魚2",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週日"
+   ],
+   "stall_keys": [
+    "二十一排|10"
+   ]
+  },
+  {
+   "id": "demo-54",
+   "name": "（範例）撈金魚3",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十排|15",
+    "十排|16"
+   ]
+  },
+  {
+   "id": "demo-55",
+   "name": "（範例）彈珠台俱樂部",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六"
+   ],
+   "stall_keys": [
+    "五排|25"
+   ]
+  },
+  {
+   "id": "demo-56",
+   "name": "（範例）彈珠台俱樂部2",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "十四排|12"
+   ]
+  },
+  {
+   "id": "demo-57",
+   "name": "（範例）彈珠台俱樂部3",
+   "category": "遊戲",
+   "products": "闖關遊戲",
+   "description": "這是範例資料",
+   "photo_url": null,
+   "days": [
+    "週四",
+    "週六",
+    "週日"
+   ],
+   "stall_keys": [
+    "B排|28"
+   ]
+  }
+ ]
+}

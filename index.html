@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>花園夜市｜遊客地圖</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --red: #ea5445;
+      --teal: #016d82;
+      --blue: #007097;
+      --orange: #f18c25;
+      --plaza: #91ab3d;
+      --green: #47624f;
+      --paper: #fbf8f1;
+      --ink: #20373a;
+      --muted: #6b7978;
+      --line: #e8e1d6;
+      --white: #fff;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(100%, 520px); min-height: 100vh; margin: 0 auto; padding-bottom: 42px; background: var(--paper); }
+    .topbar { display: flex; align-items: center; gap: 12px; padding: 18px 20px 12px; }
+    .brand-flower { width: 48px; height: 48px; flex: none; object-fit: contain; }
+    .brand-name { margin: 0; color: var(--teal); font-size: 18px; font-weight: 800; letter-spacing: .08em; }
+    .brand-en { margin-top: 2px; color: #688187; font-size: 9px; letter-spacing: .2em; }
+    .brand-hours { margin-left: auto; padding: 7px 10px; border-radius: 999px; background: #e7f1ef; color: var(--teal); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .hero { padding: 13px 20px 18px; }
+    .eyebrow { display: flex; align-items: center; gap: 7px; color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .petal { width: 17px; height: 17px; display: inline-grid; place-items: center; border-radius: 6px 6px 6px 6px; background: var(--red); color: #fff; font-size: 11px; transform: rotate(45deg); }
+    .petal span { transform: rotate(-45deg); }
+    h1 { margin: 8px 0 5px; font-size: clamp(24px, 7vw, 30px); line-height: 1.25; letter-spacing: .02em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .search-wrap { padding: 0 20px; }
+    .search-box { position: relative; display: flex; align-items: center; height: 54px; padding: 0 16px; border: 1px solid #e1d9cd; border-radius: 16px; background: var(--white); box-shadow: 0 5px 15px #3c34200a; }
+    .search-icon { color: var(--teal); font-size: 21px; line-height: 1; }
+    .search-box input { width: 100%; min-width: 0; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 15px; }
+    .search-box input::placeholder { color: #899492; }
+    .section { margin-top: 23px; padding: 0 20px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+    .section-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+    .section-head small { color: var(--muted); font-size: 12px; }
+    .day-list, .category-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .day-button { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #536361; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .day-button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: #fff; box-shadow: 0 4px 10px #016d8228; }
+    .day-button .today { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; opacity: .78; }
+    .category-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .category-button { min-height: 46px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .category-button[aria-pressed="true"] { border-color: #f0c9bf; background: #fff0eb; color: #bd4034; }
+    .map-card { overflow: hidden; border: 1px solid #e8e0d3; border-radius: 22px; background: #fff; box-shadow: 0 8px 24px #4a3e1c0d; }
+    .map-card-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px 11px; }
+    .map-card-head strong { font-size: 15px; }
+    .map-hint { color: var(--muted); font-size: 11px; }
+    .map-stage { position: relative; overflow: hidden; margin: 0 10px; border-radius: 16px; background: #edf0e5; aspect-ratio: 1080 / 1460; touch-action: pan-y; }
+    .map-stage.is-zoomed { touch-action: none; }
+    .map-world { width: 100%; transform-origin: center center; transition: transform .12s ease-out; }
+    .map-world svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .map-image { opacity: .58; pointer-events: none; }
+    .map-zone { cursor: pointer; outline: none; }
+    .zone-shape { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; }
+    .map-zone:focus-visible .zone-shape { stroke: #173e47; stroke-width: 4; }
+    .map-zone[aria-pressed="true"] .zone-shape { fill: #fff; fill-opacity: .2; stroke: #fff; stroke-width: 5; }
+    .stall-cell { cursor: pointer; transition: fill-opacity .12s ease; }
+    .stall-cell:focus-visible { stroke: #20373a; stroke-width: 3; }
+    .stall-cell.is-selected { stroke: #e4a15d; fill-opacity: 1 !important; }
+    .stall-label { display: none; fill: #162d30; font-size: 4.2px; font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 1.6px; stroke-linejoin: round; pointer-events: none; }
+    .map-stage.show-stall-labels .stall-label { display: block; }
+    .map-stage:not(.is-detail-zoomed) .stall-cell { pointer-events: none; }
+    .zone-label { fill: #284b42; font-size: 42px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; pointer-events: none; }
+    .map-stage.is-detail-zoomed .zone-label { display: none; }
+    .facility-pin { cursor: pointer; }
+    .facility-pin .facility-hit { fill: transparent; pointer-events: all; }
+    .facility-pin .facility-disc { fill: #fff; stroke: #47624f; stroke-width: 5; }
+    .facility-pin.is-active .facility-disc { stroke: #ea5445; stroke-width: 8; }
+    .facility-pin .facility-name { fill: #20373a; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 12px; stroke-linejoin: round; pointer-events: none; }
+    .facility-pin .facility-marker-label { fill: #ea5445; font-weight: 900; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+    .facility-info { position: absolute; z-index: 2; top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 7px 11px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px #20373a22; }
+    .facility-info[hidden], .map-selection-badge[hidden] { display: none; }
+    .map-selection-badge { position: absolute; z-index: 2; top: 8px; right: 8px; padding: 7px 11px; border-radius: 999px; background: #20373a; color: #fff; font-size: 12px; font-weight: 800; }
+    .map-tools { display: flex; justify-content: center; gap: 8px; padding: 9px 12px 1px; }
+    .map-tools button { width: 44px; height: 44px; border: 1px solid #d8dfd7; border-radius: 14px; background: #fff; color: var(--teal); font-size: 22px; font-weight: 700; box-shadow: 0 3px 10px #263a3218; cursor: pointer; }
+    .zone-shortcuts { display: flex; gap: 7px; overflow-x: auto; padding: 3px 12px 8px; scrollbar-width: none; }
+    .zone-shortcuts button { min-height: 44px; flex: none; padding: 0 12px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: #455752; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .zone-shortcuts button[data-zone-shortcut="plaza"], .zone-shortcuts button[aria-pressed="true"] { border-color: #d5e0b1; background: #f0f5dc; color: #405322; }
+    .map-caption { margin: 9px 14px 13px; color: #71807a; font-size: 11px; line-height: 1.5; }
+    .zone-info { display: none; margin: 0 12px 13px; padding: 13px 14px; border-radius: 15px; background: #f0f5dc; color: #35451c; }
+    .zone-info.visible { display: block; }
+    .zone-info strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .zone-info p { margin: 0; font-size: 12px; line-height: 1.55; }
+    .stall-count { color: var(--teal); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .results { display: grid; gap: 9px; }
+    .more-button { width: 100%; min-height: 48px; margin-top: 9px; border: 1px solid #cbdedb; border-radius: 14px; background: #edf5f3; color: var(--teal); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .more-button[hidden] { display: none; }
+    .vendor-card { display: block; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: left; cursor: pointer; }
+    .vendor-card:active { transform: scale(.99); }
+    .vendor-photo { display: block; width: 100%; max-height: 180px; margin: 0 0 11px; border-radius: 12px; object-fit: cover; background: #edf4f3; }
+    .vendor-photo-fallback { display: grid; min-height: 88px; margin: 0 0 11px; place-items: center; border-radius: 12px; background: #edf4f3; color: var(--teal); font-size: 34px; }
+    .detail-photo-fallback { display: grid; place-items: center; background: #edf4f3; color: var(--teal); }
+    .vendor-top { display: flex; align-items: flex-start; gap: 10px; }
+    .vendor-flower { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 13px; background: #fff0ec; color: var(--red); font-size: 18px; }
+    .vendor-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+    .vendor-category { flex: none; padding: 4px 8px; border-radius: 999px; background: #edf4f3; color: var(--teal); font-size: 10px; font-weight: 700; }
+    .vendor-products { margin: 6px 0 0 48px; color: #697775; font-size: 12px; line-height: 1.45; }
+    .vendor-location { display: flex; align-items: center; gap: 7px; margin: 11px 0 0 48px; padding-top: 9px; border-top: 1px solid #f1eee8; color: var(--teal); font-size: 12px; font-weight: 700; }
+    .empty-state { padding: 22px 15px; border-radius: 16px; background: #fff; color: var(--muted); text-align: center; font-size: 13px; }
+    .detail-card { display: none; margin-top: 12px; padding: 15px; border: 1px solid #cfe0dd; border-radius: 16px; background: #f3faf8; }
+    .detail-card.visible { display: block; }
+    .detail-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .detail-title strong { font-size: 16px; }
+    .detail-close { width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: #e4f0ee; color: var(--teal); font-size: 22px; cursor: pointer; }
+    .detail-card p { margin: 8px 0; color: #52635f; font-size: 13px; line-height: 1.55; }
+    .detail-photo-fallback { width: 42px; min-height: 42px; margin: 10px 0 0; border-radius: 13px; font-size: 20px; }
+    .detail-photo-fallback[hidden] { display: none; }
+    .data-notice { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .detail-keys { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .detail-key { padding: 7px 10px; border: 1px solid #c6dbd7; border-radius: 999px; background: #fff; color: var(--teal); font-size: 12px; font-weight: 800; }
+    .guide-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 5px; scrollbar-width: none; }
+    .guide-chip { display: flex; min-height: 46px; align-items: center; gap: 8px; flex: none; padding: 0 13px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #3c5554; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .guide-chip[aria-pressed="true"] { border-color: var(--teal); background: #e7f1ef; color: var(--teal); }
+    .guide-chip span { color: var(--teal); font-size: 16px; }
+    .footer-note { margin: 23px 20px 0; padding: 13px 14px; border: 1px dashed #d7d0c5; border-radius: 14px; color: #71807b; font-size: 11px; line-height: 1.55; }
+    .footer-note a { color: var(--teal); font-weight: 700; text-decoration: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    @media (min-width: 680px) { body { padding: 20px 0; background: #ebe9e2; } .page { min-height: calc(100vh - 40px); border-radius: 28px; box-shadow: 0 12px 40px #24312d18; } }
+    @media (max-width: 370px) { .topbar { padding-right: 16px; padding-left: 16px; } .brand-hours { font-size: 10px; padding: 6px 8px; } .hero, .search-wrap, .section { padding-right: 16px; padding-left: 16px; } .category-button { font-size: 12px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <img class="brand-flower" src="設計/logo-花.png" alt="花園夜市四瓣花標誌">
+      <div><div class="brand-name">花園夜市</div><div class="brand-en">GARDEN NIGHT MARKET</div></div>
+      <div class="brand-hours">每週四・五・六・日</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="petal"><span>✿</span></span> 台南夜晚，逛花園</div>
+      <h1 id="page-title">今晚想找哪一攤？</h1>
+      <p>搜尋攤名或商品，跟著地圖慢慢逛。</p>
+    </section>
+
+    <div class="search-wrap">
+      <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">搜尋攤名或商品</span><input id="searchInput" type="search" placeholder="例如：蚵仔煎、飾品、遊戲" autocomplete="off"></label>
+    </div>
+
+    <section class="section" aria-labelledby="day-title">
+      <div class="section-head"><h2 id="day-title">選擇逛夜市的日子</h2><small id="dayHint">週五營業</small></div>
+      <div class="day-list" id="dayList" role="group" aria-label="選擇星期"></div>
+    </section>
+
+    <section class="section" aria-labelledby="category-title">
+      <div class="section-head"><h2 id="category-title">想逛哪一類？</h2><small>點一下就篩選</small></div>
+      <div class="category-list" id="categoryList" role="group" aria-label="攤位分類"></div>
+    </section>
+
+    <section class="section" aria-labelledby="map-title">
+      <div class="section-head"><h2 id="map-title">花園夜市地圖</h2><small>可拖曳、雙指縮放</small></div>
+      <div class="map-card">
+        <div class="map-card-head"><strong>今晚逛哪一區？</strong><span class="map-hint">點選區域看介紹</span></div>
+        <div class="map-stage" id="mapStage" aria-label="花園夜市分區與攤位地圖">
+          <div class="map-world" id="mapWorld">
+            <svg id="marketSvg" viewBox="130 80 1080 1460" role="img" aria-labelledby="svgTitle svgDesc" preserveAspectRatio="none">
+              <title id="svgTitle">花園夜市分區與攤位地圖</title>
+              <desc id="svgDesc">花園夜市地圖，可點選分區、設施或放大檢視格位號碼。</desc>
+              <image class="map-image" href="設計/最新地圖.jpg" x="0" y="0" width="1359" height="1700" preserveAspectRatio="none"/>
+              <g id="zoneLayer"></g>
+              <g id="stallLayer"></g>
+              <g id="zoneNameLayer"></g>
+              <g id="facilityLayer"></g>
+            </svg>
+          </div>
+          <div class="map-selection-badge" id="mapSelectionBadge" hidden></div>
+          <div class="facility-info" id="facilityInfo" hidden></div>
+        </div>
+        <div class="map-tools" aria-label="地圖縮放控制"><button id="zoomIn" type="button" aria-label="放大地圖">＋</button><button id="zoomOut" type="button" aria-label="縮小地圖">−</button><button id="zoomReset" type="button" aria-label="重設地圖大小">↺</button></div>
+        <div class="zone-shortcuts" aria-label="分區介紹">
+          <button type="button" data-zone-shortcut="goods">百貨區</button><button type="button" data-zone-shortcut="food">美食區</button><button type="button" data-zone-shortcut="signature">美食特區</button><button type="button" data-zone-shortcut="game">遊戲區</button><button type="button" data-zone-shortcut="plaza">花園廣場（街頭藝人區）</button>
+        </div>
+        <div class="zone-info" id="zoneInfo" aria-live="polite"><strong id="zoneTitle"></strong><p id="zoneDescription"></p></div>
+        <div class="detail-card" id="detailCard" aria-live="polite">
+          <div class="detail-title"><strong id="detailName"></strong><button class="detail-close" id="detailClose" type="button" aria-label="關閉攤位詳細資料">×</button></div>
+          <img id="detailPhoto" alt="" loading="lazy" hidden style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px">
+          <div class="detail-photo-fallback" id="detailPhotoFallback" hidden aria-label="照片無法載入"></div>
+          <p id="detailProducts"></p><p id="detailDescription"></p><div class="detail-keys" id="detailKeys"></div>
+        </div>
+        <p class="map-caption">花園廣場（街頭藝人區）位於遊戲區東側、2 號出入口旁。</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="results-title">
+      <div class="section-head"><h2 id="results-title">今天有擺的攤位</h2><span class="stall-count" id="resultCount" aria-live="polite"></span></div>
+      <small class="data-notice" id="dataNotice" aria-live="polite"></small>
+      <div class="results" id="results"></div>
+      <button class="more-button" id="showMore" type="button" hidden>看更多</button>
+    </section>
+
+    <section class="section" aria-labelledby="guide-title">
+      <div class="section-head"><h2 id="guide-title">夜市服務</h2><small>點選按鈕，在地圖標亮位置</small></div>
+      <div class="guide-strip" id="guideStrip" aria-label="夜市設施">
+        <button class="guide-chip" type="button" data-facility-group="gate"><span aria-hidden="true">✿</span>出入口</button>
+        <button class="guide-chip" type="button" data-facility-group="wc"><span aria-hidden="true">✿</span>廁所</button>
+        <button class="guide-chip" type="button" data-facility-group="parking"><span aria-hidden="true">✿</span>停車場</button>
+        <button class="guide-chip" type="button" data-facility-group="office"><span aria-hidden="true">✿</span>服務處</button>
+      </div>
+    </section>
+
+    <p class="footer-note">攤商資料更新後，重新整理頁面即可查看。<br><a href="https://vendor.gdnm.life" target="_blank" rel="noopener noreferrer">攤商要修改資料？ →</a></p>
+  </main>
+
+  <script>
+    const VENDOR_DATA_URL = 'https://evzqyplqbdrzikkvjtvh.supabase.co/rest/v1/rpc/map_vendors';
+    const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2enF5cGxxYmRyemlra3ZqdHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzODQ2MDAsImV4cCI6MjA5NDk2MDYwMH0.6GBy9iaanu3-ghBaJGdcFRQfOuMaDtP2RouwUIgMEek';
+    const SAMPLE_DATA_URL = '資料/vendors.sample.json';
+    const LAYOUT_URL = '資料/layout.json';
+    const FACILITIES_URL = '資料/facilities.json';
+    const OPEN_DAYS = ['週四', '週五', '週六', '週日'];
+    const CATEGORIES = ['全部', '美食', '百貨', '遊戲'];
+    const dayToJs = { '週日': 0, '週一': 1, '週二': 2, '週三': 3, '週四': 4, '週五': 5, '週六': 6 };
+    const areaColors = { '美食區': '#ea5445', '百貨區': '#016d82', '美食特區': '#bd2746', '遊戲區': '#f18c25' };
+    const zoneCopy = {
+      plaza: ['花園廣場（街頭藝人區）', '位於遊戲區東側、2 號出入口旁，是街頭藝人表演區。'],
+      food: ['美食區', '最新地圖標示的美食區。格位顏色依 layout.json 的分區資料呈現。'],
+      goods: ['百貨區', '最新地圖標示的百貨區。格位顏色依 layout.json 的分區資料呈現。'],
+      game: ['遊戲區', '最新地圖標示的遊戲區。格位顏色依 layout.json 的分區資料呈現。'],
+      signature: ['美食特區', '位於百貨區西側的美食特區。']
+    };
+    const zoneHotspots = [
+      ['goods', 'M180 520 L494 394 L515 920 L226 1053 L214 985 Z'],
+      ['food', 'M494 394 L829 257 L860 980 L518 995 Z'],
+      ['signature', 'M223 556 L269 540 L301 962 L253 981 Z'],
+      ['game', 'M226 1053 L515 920 L518 995 L625 991 L628 1105 L228 1122 Z'],
+      ['plaza', 'M625 991 L860 980 L864 1095 L628 1105 Z']
+    ];
+    const state = {
+      day: initialDay(), category: '全部', query: '', vendors: [], layoutStalls: [],
+      layoutKeys: new Set(), layoutByKey: new Map(), selectedKey: null,
+      zone: null, scale: 1, x: 0, y: 0, visibleLimit: 12, showAll: false, facilities: [], activeFacilityIds: new Set(), facilitySelectionMode: 'none', usingSampleData: false, selectedKeys: new Set()
+    };
+    const byId = id => document.getElementById(id);
+    function initialDay() {
+      const day = new Date().getDay();
+      const todayName = Object.keys(dayToJs).find(name => dayToJs[name] === day);
+      if (OPEN_DAYS.includes(todayName)) return todayName;
+      for (let offset = 1; offset <= 7; offset++) {
+        const next = (day + offset) % 7;
+        const name = Object.keys(dayToJs).find(item => dayToJs[item] === next);
+        if (OPEN_DAYS.includes(name)) return name;
+      }
+      return OPEN_DAYS[0];
+    }
+    function makeButton(label, selected, handler, className) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = className; button.setAttribute('aria-pressed', String(selected));
+      button.textContent = label; button.addEventListener('click', handler); return button;
+    }
+    function safeText(value) { return typeof value === 'string' ? value : ''; }
+    function vendorDisplayName(vendor) { const name=safeText(vendor.name); return state.usingSampleData ? name : name.replace(/^（範例）\s*/, ''); }
+    function categoryIcon(category) { return ({ '美食':'🍜', '百貨':'✿', '遊戲':'🎯' })[safeText(category)] || '✿'; }
+    function safePhotoUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return '';
+      try { const url=new URL(value,location.href); return url.protocol==='https:' || url.protocol==='http:' ? url.href : ''; } catch { return ''; }
+    }
+    function validKeys(vendor) {
+      return (Array.isArray(vendor.stall_keys) ? vendor.stall_keys : []).filter(key => state.layoutKeys.has(key));
+    }
+    function formatStall(key) {
+      const stall = state.layoutByKey.get(key);
+      if (!stall) return key;
+      const row = safeText(stall.row);
+      if (stall.zone || stall.num === 'z' || key.endsWith('|z')) return row.replace(/\s*\([^)]*\)$/, '');
+      if (row === '35排' && String(stall.num) === '4') return '35排 3.5 號';
+      return `${row} ${safeText(String(stall.num))} 號`;
+    }
+    function formatStallList(keys) {
+      const items=keys.map(key=>{
+        const stall=state.layoutByKey.get(key);
+        const number=stall && /^\d+$/.test(String(stall.num)) && !(safeText(stall.row)==='35排' && String(stall.num)==='4') ? Number(stall.num) : null;
+        return stall ? {row:safeText(stall.row),number,text:formatStall(key)} : {row:'',number:null,text:key};
+      });
+      const runs=[];
+      items.forEach(item=>{
+        const run=runs[runs.length-1], previous=run && run[run.length-1];
+        if (item.number!==null && previous && previous.number!==null && item.row===previous.row && item.number===previous.number+1) run.push(item);
+        else runs.push([item]);
+      });
+      return runs.map(run=>run.length>1 ? `${run[0].row} ${run[0].number}～${run[run.length-1].number} 號` : run[0].text).join('、');
+    }
+    function renderDays() {
+      const list = byId('dayList'); list.replaceChildren();
+      const today = Object.keys(dayToJs).find(name => dayToJs[name] === new Date().getDay());
+      OPEN_DAYS.forEach(day => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'day-button'; button.setAttribute('aria-pressed', String(state.day === day));
+        button.append(document.createTextNode(day));
+        if (day === today) { const hint = document.createElement('span'); hint.className = 'today'; hint.textContent = '今天'; button.append(hint); }
+        button.addEventListener('click', () => setFilter({ day })); list.append(button);
+      });
+      byId('dayHint').textContent = `${state.day}營業`;
+    }
+    function renderCategories() {
+      const list = byId('categoryList'); list.replaceChildren();
+      CATEGORIES.forEach(category => list.append(makeButton(category, state.category === category, () => setFilter({ category }), 'category-button')));
+    }
+    function setFilter(changes) {
+      Object.assign(state, changes); state.visibleLimit = 12; state.showAll = false; state.selectedKey = null; state.selectedKeys.clear();
+      byId('detailCard').classList.remove('visible'); renderDays(); renderCategories(); renderVendors();
+    }
+    function currentVendors() {
+      const query = state.query.trim().toLocaleLowerCase();
+      return state.vendors.filter(vendor => {
+        const dayMatch = Array.isArray(vendor.days) && vendor.days.includes(state.day);
+        const categoryMatch = state.category === '全部' || vendor.category === state.category;
+        const searchable = `${safeText(vendor.name)} ${safeText(vendor.products)}`.toLocaleLowerCase();
+        return dayMatch && categoryMatch && (!query || searchable.includes(query));
+      });
+    }
+    function renderVendors() {
+      const results = byId('results'); const vendors = currentVendors(); results.replaceChildren();
+      byId('results-title').textContent = `${state.day}有擺的${state.usingSampleData ? '範例' : ''}攤位`;
+      byId('dataNotice').textContent = state.usingSampleData ? '目前顯示範例資料' : '';
+      byId('resultCount').textContent = `${vendors.length} 攤`;
+      const more = byId('showMore'); more.hidden = true;
+      if (!vendors.length) {
+        const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = state.usingSampleData ? '這個條件目前沒有範例資料，試試別的星期或分類。' : '這個條件目前沒有符合的攤商，試試別的星期或分類。'; results.append(empty);
+        renderStalls(); return;
+      }
+      const visible = state.showAll ? vendors : vendors.slice(0, state.visibleLimit);
+      visible.forEach(vendor => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'vendor-card';
+        const top = document.createElement('span'); top.className = 'vendor-top';
+        const flower = document.createElement('span'); flower.className = 'vendor-flower'; flower.setAttribute('aria-hidden','true'); flower.textContent = '✿';
+        const name = document.createElement('span'); name.className = 'vendor-name'; name.textContent = vendorDisplayName(vendor);
+        const category = document.createElement('span'); category.className = 'vendor-category'; category.textContent = safeText(vendor.category);
+        top.append(flower, name, category);
+        const products = document.createElement('span'); products.className = 'vendor-products'; products.textContent = safeText(vendor.products) || '商品資訊尚未提供';
+        const location = document.createElement('span'); location.className = 'vendor-location';
+        const keys = validKeys(vendor); location.textContent = keys.length ? `位置　${formatStallList(keys)}` : '位置資料待確認';
+        const photoUrl=safePhotoUrl(vendor.photo_url);
+        if (photoUrl) {
+          const photo=document.createElement('img'); photo.className='vendor-photo'; photo.loading='lazy'; photo.alt=`${vendorDisplayName(vendor)}商品照片`; photo.src=photoUrl;
+          photo.addEventListener('error',()=>{ const fallback=document.createElement('span'); fallback.className='vendor-photo-fallback'; fallback.setAttribute('aria-hidden','true'); fallback.textContent=categoryIcon(vendor.category); photo.replaceWith(fallback); },{once:true});
+          button.append(photo);
+        }
+        button.append(top, products, location); button.addEventListener('click', () => showVendor(vendor)); results.append(button);
+      });
+      more.hidden = state.showAll || vendors.length <= visible.length;
+      more.textContent = `看更多（還有 ${vendors.length - visible.length} 攤）`;
+      renderStalls();
+    }
+    function polygonCenter(stall) {
+      const points = Array.isArray(stall.map) ? stall.map : [];
+      return points.length ? points.reduce((center, point) => [center[0] + Number(point[0]) / points.length, center[1] + Number(point[1]) / points.length], [0,0]) : [0,0];
+    }
+    function showDetails(keys, vendor = null) {
+      byId('detailName').textContent = vendor ? vendorDisplayName(vendor) : '這格還沒有攤商資料';
+      const products = byId('detailProducts'); products.hidden = !vendor; products.textContent = vendor ? `商品：${safeText(vendor.products) || '尚未提供'}` : '';
+      const description = byId('detailDescription'); description.hidden = !vendor || !safeText(vendor.description); description.textContent = vendor ? `簡介：${safeText(vendor.description)}` : '';
+      const photo = byId('detailPhoto'), photoFallback=byId('detailPhotoFallback'); photo.hidden = true; photo.removeAttribute('src'); photo.alt = ''; photo.onerror=null; photoFallback.hidden=true;
+      const photoUrl=vendor ? safePhotoUrl(vendor.photo_url) : '';
+      if (photoUrl) { photo.src=photoUrl; photo.alt=vendorDisplayName(vendor); photo.loading='lazy'; photo.hidden=false; photo.onerror=()=>{photo.hidden=true;photoFallback.textContent=categoryIcon(vendor.category);photoFallback.hidden=false;}; }
+      const list = byId('detailKeys'); list.replaceChildren();
+      if (keys.length) { const chip = document.createElement('span'); chip.className = 'detail-key'; chip.textContent = formatStallList(keys); list.append(chip); }
+      byId('detailCard').classList.add('visible');
+    }
+    function showVendor(vendor) {
+      const keys = validKeys(vendor); state.selectedKeys = new Set(keys); state.selectedKey = keys[0] || null;
+      renderStalls(); showDetails(keys, vendor);
+      if (state.selectedKey) focusStall(state.selectedKey);
+    }
+    byId('detailClose').addEventListener('click', () => byId('detailCard').classList.remove('visible'));
+    byId('searchInput').addEventListener('input', event => {
+      state.query = event.currentTarget.value; state.visibleLimit = 12; state.showAll = false; state.selectedKey = null; state.selectedKeys.clear();
+      byId('detailCard').classList.remove('visible'); renderVendors();
+    });
+    function selectZone(zone) {
+      const copy = zoneCopy[zone]; if (!copy) return; state.zone = zone;
+      document.querySelectorAll('.map-zone').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.zone === zone)));
+      document.querySelectorAll('[data-zone-shortcut]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.zoneShortcut === zone)));
+      byId('zoneTitle').textContent = copy[0]; byId('zoneDescription').textContent = copy[1]; byId('zoneInfo').classList.add('visible');
+    }
+    function createZoneHotspots() {
+      const layer = byId('zoneLayer'); layer.replaceChildren();
+      zoneHotspots.forEach(([zone, pathData]) => {
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g'); group.classList.add('map-zone');
+        group.dataset.zone = zone; group.setAttribute('role','button'); group.setAttribute('tabindex','0'); group.setAttribute('aria-label', `${zoneCopy[zone][0]}，點開看說明`); group.setAttribute('aria-pressed','false');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.classList.add('zone-shape'); path.setAttribute('d', pathData); group.append(path); layer.append(group);
+        group.addEventListener('click', () => selectZone(zone));
+        group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectZone(zone); } });
+      });
+      document.querySelectorAll('[data-zone-shortcut]').forEach(button => button.addEventListener('click', () => selectZone(button.dataset.zoneShortcut)));
+      const labels = [['美食特區', 260, 740]];
+      const labelLayer = byId('zoneNameLayer'); labelLayer.replaceChildren();
+      labels.forEach(([value, x, y]) => { const text = document.createElementNS('http://www.w3.org/2000/svg','text'); text.classList.add('zone-label'); text.setAttribute('x',x); text.setAttribute('y',y); text.textContent=value; labelLayer.append(text); });
+    }
+    function facilityGroup(item) {
+      const id = item.id || '';
+      if (id.startsWith('p')) return 'parking';
+      if (id.startsWith('gate')) return 'gate';
+      if (id.startsWith('wc')) return 'wc';
+      if (id === 'office') return 'office';
+      return '';
+    }
+    function facilitySize() { return 90 / state.scale; }
+    function renderFacilities() {
+      const layer = byId('facilityLayer'); layer.replaceChildren();
+      const size = facilitySize(); const ns = 'http://www.w3.org/2000/svg';
+      state.facilities.forEach(item => {
+        const group = document.createElementNS(ns,'g'); group.classList.add('facility-pin'); group.dataset.facilityId = item.id;
+        group.setAttribute('transform',`translate(${Number(item.x)} ${Number(item.y)})`); group.setAttribute('role','button'); group.setAttribute('tabindex','0'); group.setAttribute('aria-label',item.name);
+        const hit = document.createElementNS(ns,'circle'); hit.classList.add('facility-hit'); hit.setAttribute('r',size*.75); group.append(hit);
+        const disc = document.createElementNS(ns,'circle'); disc.classList.add('facility-disc'); disc.setAttribute('r',size*.48); group.append(disc);
+        if (typeof item.icon === 'string' && item.icon) {
+          const icon = document.createElementNS(ns,'image'); icon.setAttribute('href',item.icon); icon.setAttribute('x',-size*.44); icon.setAttribute('y',-size*.44); icon.setAttribute('width',size*.88); icon.setAttribute('height',size*.88); icon.setAttribute('preserveAspectRatio','xMidYMid meet'); icon.setAttribute('pointer-events','none'); group.append(icon);
+        } else {
+          const marker = document.createElementNS(ns,'text'); marker.classList.add('facility-marker-label');
+          marker.setAttribute('y',size*.17); marker.style.fontSize=`${size*.46}px`;
+          marker.textContent = item.id.startsWith('gate') ? item.id.replace('gate','') : 'P';
+          group.append(marker);
+        }
+        if (item.id === 'skytree' || (state.facilitySelectionMode === 'single' && state.activeFacilityIds.has(item.id))) { const label=document.createElementNS(ns,'text'); label.classList.add('facility-name'); label.style.fontSize=`${size*.46}px`; label.setAttribute('y',size*.82); label.textContent=item.name; group.append(label); }
+        group.classList.toggle('is-active',state.activeFacilityIds.has(item.id));
+        const activate=()=>{ state.activeFacilityIds=new Set([item.id]); state.facilitySelectionMode='single'; byId('facilityInfo').textContent=item.name; byId('facilityInfo').hidden=false; document.querySelectorAll('[data-facility-group]').forEach(b=>b.setAttribute('aria-pressed','false')); renderFacilities(); };
+        group.addEventListener('click',activate); group.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}}); layer.append(group);
+      });
+    }
+    function highlightFacilityGroup(group) {
+      const chosen=state.facilities.filter(item=>facilityGroup(item)===group);
+      state.activeFacilityIds=new Set(chosen.map(item=>item.id));
+      state.facilitySelectionMode='group';
+      const summaries={gate:'出入口 4 處',wc:'廁所 2 處',parking:'停車場 2 處',office:'服務處 1 處'};
+      byId('facilityInfo').textContent=summaries[group] || `${chosen.length} 處`; byId('facilityInfo').hidden=!chosen.length;
+      byId('mapSelectionBadge').hidden=true;
+      document.querySelectorAll('[data-facility-group]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.facilityGroup===group)));
+      renderFacilities(); focusFacilities(chosen); byId('map-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.querySelectorAll('[data-facility-group]').forEach(button=>button.addEventListener('click',()=>highlightFacilityGroup(button.dataset.facilityGroup)));
+    function createStallPolygons() {
+      const layer = byId('stallLayer'); layer.replaceChildren();
+      const fragment = document.createDocumentFragment();
+      state.layoutStalls.forEach(stall => {
+        if (!Array.isArray(stall.map) || stall.map.length < 3) return;
+        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); polygon.classList.add('stall-cell'); polygon.dataset.stallKey = stall.key;
+        polygon.setAttribute('points', stall.map.map(point => `${point[0]},${point[1]}`).join(' ')); polygon.setAttribute('fill', areaColors[stall.area] || '#8c978e');
+        polygon.setAttribute('stroke', '#fff');
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title'); title.textContent = formatStall(stall.key); polygon.append(title);
+        const [cx, cy] = polygonCenter(stall); const label = document.createElementNS('http://www.w3.org/2000/svg', 'text'); label.classList.add('stall-label');
+        label.setAttribute('x', cx); label.setAttribute('y', cy); label.dataset.stallLabel = stall.key; label.textContent = stall.zone || stall.num === 'z' || stall.key.endsWith('|z') ? formatStall(stall.key) : safeText(String(stall.num));
+        fragment.append(polygon, label);
+      });
+      layer.append(fragment);
+      layer.addEventListener('click', event => { const polygon = event.target.closest('.stall-cell'); if (polygon) clickStall(polygon.dataset.stallKey); });
+      layer.addEventListener('keydown', event => { const polygon = event.target.closest('.stall-cell'); if (polygon && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); clickStall(polygon.dataset.stallKey); } });
+    }
+    function vendorsFor(key) { return currentVendors().filter(vendor => validKeys(vendor).includes(key)); }
+    function renderStalls() {
+      if (!state.layoutStalls.length) return;
+      const layer = byId('stallLayer'); if (!layer.childElementCount) createStallPolygons();
+      const visibleKeys = new Set(currentVendors().flatMap(validKeys));
+      const allVendorKeys = new Set(state.vendors.flatMap(validKeys));
+      layer.querySelectorAll('.stall-cell').forEach(polygon => {
+        const key = polygon.dataset.stallKey;
+        const isSelected=state.selectedKeys.has(key);
+        polygon.setAttribute('fill-opacity', isSelected ? '1' : visibleKeys.has(key) ? '.94' : allVendorKeys.has(key) ? '.24' : '.12');
+        polygon.classList.toggle('is-selected', isSelected);
+        polygon.setAttribute('stroke-width', (isSelected ? 2.5 : .8) / state.scale);
+        const vendor = vendorsFor(key)[0]; polygon.setAttribute('aria-label', vendor ? `${formatStall(key)}，${safeText(vendor.name)}` : formatStall(key)); polygon.setAttribute('tabindex', vendor ? '0' : '-1');
+      });
+      byId('mapStage').classList.toggle('show-stall-labels', state.scale >= 5);
+      const badge=byId('mapSelectionBadge'); badge.hidden=!state.selectedKey; badge.textContent=state.selectedKey?formatStall(state.selectedKey):'';
+    }
+    function clickStall(key) {
+      const stall = state.layoutByKey.get(key); if (!stall) return;
+      const vendor = vendorsFor(key)[0] || null; state.selectedKey = key; state.selectedKeys = new Set(vendor ? validKeys(vendor) : [key]); renderStalls();
+      showDetails(vendor ? validKeys(vendor) : [key], vendor);
+    }
+    function clamp(value, low, high) { return Math.min(high, Math.max(low, value)); }
+    const mapWorld = byId('mapWorld'); const stage = byId('mapStage');
+    function applyMapTransform() {
+      const width = stage.clientWidth; const height = stage.clientHeight;
+      const rangeX = width * (state.scale - 1) / 2; const rangeY = height * (state.scale - 1) / 2;
+      state.x = clamp(state.x, -rangeX, rangeX); state.y = clamp(state.y, -rangeY, rangeY);
+      mapWorld.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+      stage.classList.toggle('is-zoomed', state.scale > 1.01); stage.classList.toggle('is-detail-zoomed', state.scale > 3); stage.classList.toggle('show-stall-labels', state.scale >= 5);
+      const layer=byId('facilityLayer'); if(layer.childElementCount) renderFacilities();
+      byId('stallLayer').querySelectorAll('.stall-cell').forEach(p=>p.setAttribute('stroke-width',(p.classList.contains('is-selected')?2.5:.8)/Math.max(state.scale,.01)));
+    }
+    function changeZoom(direction) {
+      state.scale = clamp(+(state.scale * (direction > 0 ? 1.6 : 1/1.6)).toFixed(2), 1, 8);
+      if (state.scale === 1) state.x = state.y = 0; applyMapTransform();
+    }
+    function focusStall(key) {
+      const stall = state.layoutByKey.get(key); if (!stall || !stall.map) return;
+      const [cx, cy] = polygonCenter(stall); const width = stage.clientWidth; const height = stage.clientHeight; const unit = width / 1080;
+      state.scale = 8; state.x = state.scale * (width / 2 - (cx - 130) * unit); state.y = state.scale * (height / 2 - (cy - 80) * unit);
+      applyMapTransform(); byId('map-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function focusFacilities(items) {
+      if (!items.length) return;
+      const width=stage.clientWidth, height=stage.clientHeight, unit=width/1080;
+      const margin=58, xs=items.map(item=>Number(item.x)), ys=items.map(item=>Number(item.y));
+      const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+      const spanX=Math.max(90,maxX-minX+180), spanY=Math.max(90,maxY-minY+180);
+      state.scale=clamp(Math.min((width-margin*2)/(spanX*unit),(height-margin*2)/(spanY*unit)),1,8);
+      const centerX=((minX+maxX)/2-130)*unit, centerY=((minY+maxY)/2-80)*unit;
+      state.x=state.scale*(width/2-centerX); state.y=state.scale*(height/2-centerY); applyMapTransform();
+    }
+    byId('zoomIn').addEventListener('click', () => changeZoom(1));
+    byId('zoomOut').addEventListener('click', () => changeZoom(-1));
+    byId('zoomReset').addEventListener('click', () => { state.scale = 1; state.x = state.y = 0; applyMapTransform(); });
+    const pointers = new Map(); let dragStart = null; let pinchStart = null;
+    stage.addEventListener('pointerdown', event => {
+      if (event.target.closest('.map-tools')) return;
+      pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+      if (pointers.size === 1 && state.scale > 1.01) dragStart = {x:event.clientX,y:event.clientY,mapX:state.x,mapY:state.y};
+      if (pointers.size === 2) {
+        const pts=[...pointers.values()]; pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale:state.scale};
+        pointers.forEach((_, id) => { try { if (!stage.hasPointerCapture(id)) stage.setPointerCapture(id); } catch {} });
+      }
+    });
+    stage.addEventListener('pointermove', event => {
+      if (!pointers.has(event.pointerId)) return; pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if (pointers.size === 1 && state.scale > 1.01 && dragStart && Math.hypot(event.clientX-dragStart.x,event.clientY-dragStart.y) > 5 && !stage.hasPointerCapture(event.pointerId)) stage.setPointerCapture(event.pointerId);
+      if (pointers.size === 2 && pinchStart) {
+        const pts=[...pointers.values()]; const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y); state.scale=clamp(pinchStart.scale*distance/pinchStart.distance,1,8); applyMapTransform();
+      } else if (pointers.size === 1 && state.scale > 1.01 && dragStart) {
+        state.x=dragStart.mapX+event.clientX-dragStart.x; state.y=dragStart.mapY+event.clientY-dragStart.y; applyMapTransform();
+      }
+    });
+    function endPointer(event) { pointers.delete(event.pointerId); if (pointers.size < 2) pinchStart=null; if (!pointers.size) dragStart=null; }
+    stage.addEventListener('pointerup', endPointer); stage.addEventListener('pointercancel', endPointer);
+    byId('showMore').addEventListener('click', () => { state.showAll = true; renderVendors(); });
+    async function loadVendorData() {
+      try {
+        const response=await fetch(VENDOR_DATA_URL,{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`,'Content-Type':'application/json'},body:'{}'});
+        if (!response.ok) throw new Error('正式資料暫時無法讀取');
+        const data=await response.json();
+        if (!data || !Array.isArray(data.vendors)) throw new Error('正式資料格式不正確');
+        state.usingSampleData=false; return data;
+      } catch {
+        const response=await fetch(SAMPLE_DATA_URL);
+        if (!response.ok) throw new Error('範例資料暫時無法讀取');
+        state.usingSampleData=true; return response.json();
+      }
+    }
+    async function loadData() {
+      try {
+        const [vendorData, layoutResponse, facilitiesResponse] = await Promise.all([loadVendorData(), fetch(LAYOUT_URL), fetch(FACILITIES_URL)]);
+        if (!layoutResponse.ok || !facilitiesResponse.ok) throw new Error('地圖資料讀取失敗');
+        const layoutData = await layoutResponse.json(); const facilitiesData = await facilitiesResponse.json();
+        state.vendors = Array.isArray(vendorData.vendors) ? vendorData.vendors : [];
+        state.layoutStalls = Array.isArray(layoutData.stalls) ? layoutData.stalls : [];
+        state.facilities = Array.isArray(facilitiesData.facilities) ? facilitiesData.facilities : [];
+        state.layoutByKey = new Map(state.layoutStalls.map(stall => [stall.key, stall])); state.layoutKeys = new Set(state.layoutByKey.keys());
+        const viewBox = '130 80 1080 1460';
+        byId('marketSvg').setAttribute('viewBox', viewBox);
+        createZoneHotspots(); renderDays(); renderCategories(); renderStalls(); renderFacilities(); renderVendors();
+      } catch (error) {
+        byId('resultCount').textContent = '暫時無法讀取';
+        const note = document.createElement('div'); note.className = 'empty-state'; note.textContent = '目前無法讀取地圖或攤商資料，請確認網路連線後再試。'; byId('results').replaceChildren(note);
+      }
+    }
+    renderDays(); renderCategories(); loadData();
+  </script>
+</body>
+</html>
