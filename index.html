@@ -43,6 +43,13 @@
     .search-icon { color: var(--teal); font-size: 21px; line-height: 1; }
     .search-box input { width: 100%; min-width: 0; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 15px; }
     .search-box input::placeholder { color: #899492; }
+    .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .search-clear { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8a9593; font-size: 22px; line-height: 1; cursor: pointer; }
+    .search-clear:active { background: #eef1ee; }
+    .search-clear[hidden] { display: none; }
+    .me-accuracy { fill: #1a73e8; fill-opacity: .14; stroke: #1a73e8; stroke-opacity: .35; }
+    .me-dot { fill: #1a73e8; stroke: #fff; }
+    .map-tools button.is-locating { color: #fff; background: #1a73e8; }
     .section { margin-top: 23px; padding: 0 20px; }
     .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
     .section-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
@@ -148,7 +155,7 @@
     </section>
 
     <div class="search-wrap">
-      <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">搜尋攤名或商品</span><input id="searchInput" type="search" placeholder="例如：蚵仔煎、飾品、遊戲" autocomplete="off"></label>
+      <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">搜尋攤名或商品</span><input id="searchInput" type="search" placeholder="例如：蚵仔煎、飾品、遊戲" autocomplete="off"><button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋內容" hidden>ⓧ</button></label>
     </div>
 
     <section class="section" aria-labelledby="day-title">
@@ -175,12 +182,13 @@
               <g id="stallLayer"></g>
               <g id="zoneNameLayer"></g>
               <g id="facilityLayer"></g>
+              <g id="meLayer" pointer-events="none"></g>
             </svg>
           </div>
           <div class="map-selection-badge" id="mapSelectionBadge" hidden></div>
           <div class="facility-info" id="facilityInfo" hidden></div>
         </div>
-        <div class="map-tools" aria-label="地圖縮放控制"><button id="zoomIn" type="button" aria-label="放大地圖">＋</button><button id="zoomOut" type="button" aria-label="縮小地圖">−</button><button id="zoomReset" type="button" aria-label="重設地圖大小">↺</button></div>
+        <div class="map-tools" aria-label="地圖縮放控制"><button id="zoomIn" type="button" aria-label="放大地圖">＋</button><button id="zoomOut" type="button" aria-label="縮小地圖">−</button><button id="zoomReset" type="button" aria-label="重設地圖大小">↺</button><button id="locateMe" type="button" aria-label="顯示我的位置" title="我的位置">◎</button></div>
         <div class="zone-shortcuts" aria-label="分區介紹">
           <button type="button" data-zone-shortcut="goods">百貨區</button><button type="button" data-zone-shortcut="food">美食區</button><button type="button" data-zone-shortcut="signature">美食特區</button><button type="button" data-zone-shortcut="game">遊戲區</button><button type="button" data-zone-shortcut="plaza">花園廣場（街頭藝人區）</button>
         </div>
@@ -376,8 +384,13 @@
     }
     byId('detailClose').addEventListener('click', () => byId('detailCard').classList.remove('visible'));
     byId('searchInput').addEventListener('input', event => {
+      byId('searchClear').hidden = !event.currentTarget.value;
       state.query = event.currentTarget.value; state.visibleLimit = 12; state.showAll = false; state.selectedKey = null; state.selectedKeys.clear();
       byId('detailCard').classList.remove('visible'); renderVendors();
+    });
+    byId('searchClear').addEventListener('click', event => {
+      event.preventDefault(); const input = byId('searchInput'); input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true })); input.focus();
     });
     function selectZone(zone) {
       const copy = zoneCopy[zone]; if (!copy) return; state.zone = zone;
@@ -489,6 +502,7 @@
       mapWorld.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
       stage.classList.toggle('is-zoomed', state.scale > 1.01); stage.classList.toggle('is-detail-zoomed', state.scale > 3); stage.classList.toggle('show-stall-labels', state.scale >= 5);
       const layer=byId('facilityLayer'); if(layer.childElementCount) renderFacilities();
+      if (window.__meReady) renderMe();
       byId('stallLayer').querySelectorAll('.stall-cell').forEach(p=>p.setAttribute('stroke-width',(p.classList.contains('is-selected')?2.5:.8)/Math.max(state.scale,.01)));
     }
     function changeZoom(direction) {
@@ -511,6 +525,44 @@
       const centerX=((minX+maxX)/2-130)*unit, centerY=((minY+maxY)/2-80)*unit;
       state.x=state.scale*(width/2-centerX); state.y=state.scale*(height/2-centerY); applyMapTransform();
     }
+    // 我的位置：GPS 經緯度換算成地圖座標（依衛星圖對位的近似值，誤差約 5～15 公尺）
+    const GEO = { x: [649498.668, -47968.452, 924.65], y: [-4798.238, -789816.888, 1233.806], unitsPerMeter: 6.7 };
+    const me = { watchId: null, pos: null, centered: false };
+    function geoToMap(lat, lon) {
+      const a = lon - 120.2, b = lat - 23.01;
+      return [GEO.x[0]*a + GEO.x[1]*b + GEO.x[2], GEO.y[0]*a + GEO.y[1]*b + GEO.y[2]];
+    }
+    function renderMe() {
+      const layer = byId('meLayer'); layer.replaceChildren(); if (!me.pos) return;
+      const ns = 'http://www.w3.org/2000/svg'; const [x, y] = me.pos.xy;
+      const acc = document.createElementNS(ns, 'circle'); acc.classList.add('me-accuracy'); acc.setAttribute('cx', x); acc.setAttribute('cy', y);
+      acc.setAttribute('r', Math.min(me.pos.accuracy, 80) * GEO.unitsPerMeter); acc.setAttribute('stroke-width', 1.5 / state.scale);
+      const dot = document.createElementNS(ns, 'circle'); dot.classList.add('me-dot'); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+      dot.setAttribute('r', 13 / state.scale); dot.setAttribute('stroke-width', 5 / state.scale);
+      layer.append(acc, dot);
+    }
+    window.__meReady = true;
+    function showMapInfo(text) { const info = byId('facilityInfo'); info.textContent = text; info.hidden = !text; }
+    function stopLocating() {
+      if (me.watchId !== null) navigator.geolocation.clearWatch(me.watchId);
+      me.watchId = null; me.pos = null; me.centered = false; byId('locateMe').classList.remove('is-locating'); renderMe(); showMapInfo('');
+    }
+    byId('locateMe').addEventListener('click', () => {
+      if (me.watchId !== null) { stopLocating(); return; }
+      if (!('geolocation' in navigator)) { showMapInfo('這支手機的瀏覽器不支援定位'); return; }
+      byId('locateMe').classList.add('is-locating'); showMapInfo('正在找你的位置…');
+      me.watchId = navigator.geolocation.watchPosition(position => {
+        const { latitude, longitude, accuracy } = position.coords; const xy = geoToMap(latitude, longitude);
+        const inside = xy[0] > -150 && xy[0] < 1510 && xy[1] > -150 && xy[1] < 1850;
+        if (!inside) { me.pos = null; renderMe(); showMapInfo('你目前不在花園夜市附近'); return; }
+        me.pos = { xy, accuracy }; renderMe();
+        showMapInfo(accuracy > 40 ? `你在藍點附近（誤差約 ${Math.round(accuracy)} 公尺）` : '你在藍點附近');
+        if (!me.centered) { me.centered = true; const w = stage.clientWidth, h = stage.clientHeight, unit = w / 1080; state.scale = 2.5; state.x = state.scale * (w / 2 - (xy[0] - 130) * unit); state.y = state.scale * (h / 2 - (xy[1] - 80) * unit); applyMapTransform(); }
+      }, error => {
+        const text = error.code === 1 ? '請允許瀏覽器取得位置，才能顯示你在哪裡' : '暫時找不到你的位置，請稍後再試';
+        stopLocating(); showMapInfo(text);
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    });
     byId('zoomIn').addEventListener('click', () => changeZoom(1));
     byId('zoomOut').addEventListener('click', () => changeZoom(-1));
     byId('zoomReset').addEventListener('click', () => { state.scale = 1; state.x = state.y = 0; applyMapTransform(); });
