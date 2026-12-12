@@ -67,7 +67,7 @@
     .map-hint { color: var(--muted); font-size: 11px; }
     .map-stage { position: relative; overflow: hidden; margin: 0 10px; border-radius: 16px; background: #edf0e5; aspect-ratio: 1080 / 1460; touch-action: pan-y; }
     .map-stage.is-zoomed { touch-action: none; }
-    .map-world { width: 100%; transform-origin: center center; transition: transform .12s ease-out; }
+    .map-world { width: 100%; height: 100%; }
     .map-world svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .map-image { opacity: .58; pointer-events: none; }
     .map-zone { cursor: pointer; outline: none; }
@@ -499,7 +499,10 @@
       const width = stage.clientWidth; const height = stage.clientHeight;
       const rangeX = width * (state.scale - 1) / 2; const rangeY = height * (state.scale - 1) / 2;
       state.x = clamp(state.x, -rangeX, rangeX); state.y = clamp(state.y, -rangeY, rangeY);
-      mapWorld.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+      // 用 viewBox 縮放（重畫），不用 CSS 放大：iPhone Safari 放大太多倍時會不顯示
+      const unit = width / 1080, qx = width / 2 - (width / 2 + state.x) / state.scale, qy = height / 2 - (height / 2 + state.y) / state.scale;
+      byId('marketSvg').setAttribute('viewBox', `${(130 + qx / unit).toFixed(2)} ${(80 + qy / unit).toFixed(2)} ${(1080 / state.scale).toFixed(2)} ${(1460 / state.scale).toFixed(2)}`);
+      mapWorld.style.transform = 'none';
       stage.classList.toggle('is-zoomed', state.scale > 1.01); stage.classList.toggle('is-detail-zoomed', state.scale > 3); stage.classList.toggle('show-stall-labels', state.scale >= 5);
       const layer=byId('facilityLayer'); if(layer.childElementCount) renderFacilities();
       if (window.__meReady) renderMe();
