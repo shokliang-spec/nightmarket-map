@@ -76,7 +76,12 @@
     .map-zone[aria-pressed="true"] .zone-shape { fill: #fff; fill-opacity: .2; stroke: #fff; stroke-width: 5; }
     .stall-cell { cursor: pointer; transition: fill-opacity .12s ease; }
     .stall-cell:focus-visible { stroke: #20373a; stroke-width: 3; }
-    .stall-cell.is-selected { stroke: #e4a15d; fill-opacity: 1 !important; }
+    .stall-cell.is-selected { fill: #173e47 !important; stroke: #ffc94d; fill-opacity: 1 !important; animation: stallPulse 1.6s ease-in-out infinite; }
+    @keyframes stallPulse { 50% { fill: #2e7d8c; } }
+    .map-legend { position: absolute; z-index: 2; right: 8px; bottom: 8px; display: grid; gap: 3px; padding: 6px 9px; border-radius: 10px; background: #ffffffe8; font-size: 11px; font-weight: 700; color: var(--ink); box-shadow: 0 2px 8px #20373a22; pointer-events: none; }
+    .map-legend span { display: flex; align-items: center; gap: 6px; }
+    .map-legend span[hidden] { display: none; }
+    .map-legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
     .stall-label { display: none; fill: #162d30; font-size: 4.2px; font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 1.6px; stroke-linejoin: round; pointer-events: none; }
     .map-stage.show-stall-labels .stall-label { display: block; }
     .map-stage:not(.is-detail-zoomed) .stall-cell { pointer-events: none; }
@@ -190,6 +195,7 @@
               <g id="pinLayer" pointer-events="none"></g>
             </svg>
           </div>
+          <div class="map-legend" aria-hidden="true"><span id="legendPicked" hidden><i style="background:#173e47;outline:2px solid #ffc94d"></i>你選的攤位</span><span><i style="background:#ea5545"></i>今天有資料的攤位</span></div>
           <div class="mini-map" id="miniMap" hidden aria-hidden="true"><svg viewBox="130 80 1080 1460" preserveAspectRatio="none"><image href="設計/最新地圖.jpg" x="0" y="0" width="1359" height="1700" preserveAspectRatio="none"/><rect id="miniView" fill="#173e4722" stroke="#173e47" stroke-width="10"/><circle id="miniDot" r="60" fill="#d63a2b" stroke="#fff" stroke-width="16"/></svg></div>
           <div class="map-selection-badge" id="mapSelectionBadge" hidden></div>
           <div class="facility-info" id="facilityInfo" hidden></div>
@@ -488,9 +494,11 @@
         const isSelected=state.selectedKeys.has(key);
         polygon.setAttribute('fill-opacity', isSelected ? '1' : visibleKeys.has(key) ? '.94' : allVendorKeys.has(key) ? '.24' : '.12');
         polygon.classList.toggle('is-selected', isSelected);
-        polygon.setAttribute('stroke-width', (isSelected ? 2.5 : .8) / state.scale);
+        polygon.setAttribute('stroke-width', (isSelected ? 3 : .8) * 1080 / (byId('mapStage').clientWidth || 360) / state.scale);
         const vendor = vendorsFor(key)[0]; polygon.setAttribute('aria-label', vendor ? `${formatStall(key)}，${safeText(vendor.name)}` : formatStall(key)); polygon.setAttribute('tabindex', vendor ? '0' : '-1');
       });
+      layer.querySelectorAll('.stall-cell.is-selected').forEach(polygon => { const label = layer.querySelector(`[data-stall-label="${CSS.escape(polygon.dataset.stallKey)}"]`); layer.append(polygon); if (label) layer.append(label); });
+      byId('legendPicked').hidden = !state.selectedKeys.size;
       byId('mapStage').classList.toggle('show-stall-labels', state.scale >= 5); renderPin();
       const badge=byId('mapSelectionBadge'); badge.hidden=!state.selectedKey; badge.textContent=state.selectedKey?formatStall(state.selectedKey):'';
     }
@@ -514,7 +522,7 @@
       stage.classList.toggle('is-zoomed', state.scale > 1.01); stage.classList.toggle('is-detail-zoomed', state.scale > 3); stage.classList.toggle('show-stall-labels', state.scale >= 5);
       const layer=byId('facilityLayer'); if(layer.childElementCount) renderFacilities();
       if (window.__meReady) renderMe();
-      byId('stallLayer').querySelectorAll('.stall-cell').forEach(p=>p.setAttribute('stroke-width',(p.classList.contains('is-selected')?2.5:.8)/Math.max(state.scale,.01)));
+      byId('stallLayer').querySelectorAll('.stall-cell').forEach(p=>p.setAttribute('stroke-width',(p.classList.contains('is-selected')?3:.8)*1080/(width||360)/Math.max(state.scale,.01)));
     }
     function changeZoom(direction) {
       const before = state.scale; state.scale = clamp(+(state.scale * (direction > 0 ? 1.6 : 1/1.6)).toFixed(2), 1, 8);
