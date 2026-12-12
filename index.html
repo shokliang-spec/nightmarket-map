@@ -90,6 +90,10 @@
     .facility-pin .facility-marker-label { fill: #ea5445; font-weight: 900; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
     .facility-info { position: absolute; z-index: 2; top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 7px 11px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px #20373a22; }
     .facility-info[hidden], .map-selection-badge[hidden] { display: none; }
+    .mini-map { position: absolute; z-index: 2; left: 8px; bottom: 8px; width: 92px; aspect-ratio: 1080 / 1460; border: 2px solid #fff; border-radius: 10px; overflow: hidden; background: #edf0e5; box-shadow: 0 2px 10px #20373a33; pointer-events: none; }
+    .mini-map[hidden] { display: none; }
+    .mini-map svg { display: block; width: 100%; height: 100%; }
+    .pin-label { font-size: 15px; font-weight: 800; fill: #fff; }
     .map-selection-badge { position: absolute; z-index: 2; top: 8px; right: 8px; padding: 7px 11px; border-radius: 999px; background: #20373a; color: #fff; font-size: 12px; font-weight: 800; }
     .map-tools { display: flex; justify-content: center; gap: 8px; padding: 9px 12px 1px; }
     .map-tools button { width: 44px; height: 44px; border: 1px solid #d8dfd7; border-radius: 14px; background: #fff; color: var(--teal); font-size: 22px; font-weight: 700; box-shadow: 0 3px 10px #263a3218; cursor: pointer; }
@@ -183,8 +187,10 @@
               <g id="zoneNameLayer"></g>
               <g id="facilityLayer"></g>
               <g id="meLayer" pointer-events="none"></g>
+              <g id="pinLayer" pointer-events="none"></g>
             </svg>
           </div>
+          <div class="mini-map" id="miniMap" hidden aria-hidden="true"><svg viewBox="130 80 1080 1460" preserveAspectRatio="none"><image href="設計/最新地圖.jpg" x="0" y="0" width="1359" height="1700" preserveAspectRatio="none"/><rect id="miniView" fill="#173e4722" stroke="#173e47" stroke-width="10"/><circle id="miniDot" r="60" fill="#d63a2b" stroke="#fff" stroke-width="16"/></svg></div>
           <div class="map-selection-badge" id="mapSelectionBadge" hidden></div>
           <div class="facility-info" id="facilityInfo" hidden></div>
         </div>
@@ -378,7 +384,7 @@
       byId('detailCard').classList.add('visible');
     }
     function showVendor(vendor) {
-      const keys = validKeys(vendor); state.selectedKeys = new Set(keys); state.selectedKey = keys[0] || null;
+      const keys = validKeys(vendor); state.selectedKeys = new Set(keys); state.selectedKey = keys[0] || null; state.selectedName = vendor ? vendorDisplayName(vendor) : '';
       renderStalls(); showDetails(keys, vendor);
       if (state.selectedKey) focusStall(state.selectedKey);
     }
@@ -485,12 +491,12 @@
         polygon.setAttribute('stroke-width', (isSelected ? 2.5 : .8) / state.scale);
         const vendor = vendorsFor(key)[0]; polygon.setAttribute('aria-label', vendor ? `${formatStall(key)}，${safeText(vendor.name)}` : formatStall(key)); polygon.setAttribute('tabindex', vendor ? '0' : '-1');
       });
-      byId('mapStage').classList.toggle('show-stall-labels', state.scale >= 5);
+      byId('mapStage').classList.toggle('show-stall-labels', state.scale >= 5); renderPin();
       const badge=byId('mapSelectionBadge'); badge.hidden=!state.selectedKey; badge.textContent=state.selectedKey?formatStall(state.selectedKey):'';
     }
     function clickStall(key) {
       const stall = state.layoutByKey.get(key); if (!stall) return;
-      const vendor = vendorsFor(key)[0] || null; state.selectedKey = key; state.selectedKeys = new Set(vendor ? validKeys(vendor) : [key]); renderStalls();
+      const vendor = vendorsFor(key)[0] || null; state.selectedKey = key; state.selectedKeys = new Set(vendor ? validKeys(vendor) : [key]); state.selectedName = vendor ? vendorDisplayName(vendor) : ''; renderStalls();
       showDetails(vendor ? validKeys(vendor) : [key], vendor);
     }
     function clamp(value, low, high) { return Math.min(high, Math.max(low, value)); }
@@ -501,7 +507,9 @@
       state.x = clamp(state.x, -rangeX, rangeX); state.y = clamp(state.y, -rangeY, rangeY);
       // 用 viewBox 縮放（重畫），不用 CSS 放大：iPhone Safari 放大太多倍時會不顯示
       const unit = width / 1080, qx = width / 2 - (width / 2 + state.x) / state.scale, qy = height / 2 - (height / 2 + state.y) / state.scale;
-      byId('marketSvg').setAttribute('viewBox', `${(130 + qx / unit).toFixed(2)} ${(80 + qy / unit).toFixed(2)} ${(1080 / state.scale).toFixed(2)} ${(1460 / state.scale).toFixed(2)}`);
+      const vb = [130 + qx / unit, 80 + qy / unit, 1080 / state.scale, 1460 / state.scale];
+      byId('marketSvg').setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' '));
+      renderPin(); updateMiniMap(vb);
       mapWorld.style.transform = 'none';
       stage.classList.toggle('is-zoomed', state.scale > 1.01); stage.classList.toggle('is-detail-zoomed', state.scale > 3); stage.classList.toggle('show-stall-labels', state.scale >= 5);
       const layer=byId('facilityLayer'); if(layer.childElementCount) renderFacilities();
@@ -509,13 +517,40 @@
       byId('stallLayer').querySelectorAll('.stall-cell').forEach(p=>p.setAttribute('stroke-width',(p.classList.contains('is-selected')?2.5:.8)/Math.max(state.scale,.01)));
     }
     function changeZoom(direction) {
-      state.scale = clamp(+(state.scale * (direction > 0 ? 1.6 : 1/1.6)).toFixed(2), 1, 8);
+      const before = state.scale; state.scale = clamp(+(state.scale * (direction > 0 ? 1.6 : 1/1.6)).toFixed(2), 1, 8);
+      state.x *= state.scale / before; state.y *= state.scale / before;
       if (state.scale === 1) state.x = state.y = 0; applyMapTransform();
+    }
+    function selectionBox() {
+      const pts = [...state.selectedKeys].map(k => state.layoutByKey.get(k)).filter(st => st && st.map).flatMap(st => st.map.map(pt => [Number(pt[0]), Number(pt[1])]));
+      if (!pts.length) return null; const xs = pts.map(pt => pt[0]), ys = pts.map(pt => pt[1]);
+      return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    }
+    function renderPin() {
+      const layer = byId('pinLayer'); layer.replaceChildren(); const box = selectionBox(); if (!box) return;
+      const ns = 'http://www.w3.org/2000/svg', k = 1080 / (stage.clientWidth || 360) / state.scale, g = document.createElementNS(ns, 'g');
+      g.setAttribute('transform', `translate(${(box.minX + box.maxX) / 2} ${box.minY}) scale(${k})`);
+      const pin = document.createElementNS(ns, 'path'); pin.setAttribute('d', 'M0 0 C -4 -10 -15 -18 -15 -30 A 15 15 0 1 1 15 -30 C 15 -18 4 -10 0 0 Z');
+      pin.setAttribute('fill', '#d63a2b'); pin.setAttribute('stroke', '#fff'); pin.setAttribute('stroke-width', '3');
+      const dot = document.createElementNS(ns, 'circle'); dot.setAttribute('cy', '-30'); dot.setAttribute('r', '5.5'); dot.setAttribute('fill', '#fff'); g.append(pin, dot);
+      if (state.selectedName) {
+        const name = state.selectedName.length > 12 ? state.selectedName.slice(0, 12) + '…' : state.selectedName, w = name.length * 15 + 20;
+        const bg = document.createElementNS(ns, 'rect'); bg.setAttribute('x', -w / 2); bg.setAttribute('y', -78); bg.setAttribute('width', w); bg.setAttribute('height', 28); bg.setAttribute('rx', 14); bg.setAttribute('fill', '#173e47');
+        const t = document.createElementNS(ns, 'text'); t.classList.add('pin-label'); t.setAttribute('y', -59); t.setAttribute('text-anchor', 'middle'); t.textContent = name; g.append(bg, t);
+      }
+      layer.append(g);
+    }
+    function updateMiniMap(vb) {
+      const mini = byId('miniMap'); mini.hidden = state.scale < 1.5; if (mini.hidden) return;
+      const r = byId('miniView'); r.setAttribute('x', vb[0]); r.setAttribute('y', vb[1]); r.setAttribute('width', vb[2]); r.setAttribute('height', vb[3]);
+      const box = selectionBox(), dot = byId('miniDot'); dot.style.display = box ? '' : 'none';
+      if (box) { dot.setAttribute('cx', (box.minX + box.maxX) / 2); dot.setAttribute('cy', (box.minY + box.maxY) / 2); }
     }
     function focusStall(key) {
       const stall = state.layoutByKey.get(key); if (!stall || !stall.map) return;
-      const [cx, cy] = polygonCenter(stall); const width = stage.clientWidth; const height = stage.clientHeight; const unit = width / 1080;
-      state.scale = 8; state.x = state.scale * (width / 2 - (cx - 130) * unit); state.y = state.scale * (height / 2 - (cy - 80) * unit);
+      const box = selectionBox(); const [cx, cy] = box ? [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2] : polygonCenter(stall);
+      const width = stage.clientWidth; const height = stage.clientHeight; const unit = width / 1080;
+      state.scale = clamp(Math.max(state.scale, 2.6), 1, 8); state.x = state.scale * (width / 2 - (cx - 130) * unit); state.y = state.scale * (height / 2 - (cy - 80) * unit);
       applyMapTransform(); byId('map-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function focusFacilities(items) {
