@@ -71,6 +71,14 @@
     .map-world svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .map-image { opacity: .58; pointer-events: none; }
     .map-zone { cursor: pointer; outline: none; }
+    .zone-bar { position: absolute; z-index: 3; top: 8px; left: 8px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 16px); }
+    .zone-bar[hidden] { display: none; }
+    .zone-bar button { min-height: 38px; padding: 0 13px; border: 0; border-radius: 999px; background: #173e47; color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px #20373a33; cursor: pointer; }
+    .zone-bar strong { padding: 7px 12px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; box-shadow: 0 2px 8px #20373a22; }
+    .map-stage.zone-mode .stall-cell { pointer-events: auto; }
+    .map-stage.zone-mode #zoneLayer { pointer-events: none; }
+    .map-stage.zone-mode .stall-cell.out-zone { fill-opacity: .08 !important; }
+    .map-stage.zone-mode .facility-info { top: 54px; }
     .zone-shape { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; }
     .map-zone:focus-visible .zone-shape { stroke: #173e47; stroke-width: 4; }
     .map-zone[aria-pressed="true"] .zone-shape { fill: #fff; fill-opacity: .2; stroke: #fff; stroke-width: 5; }
@@ -198,6 +206,7 @@
           <div class="map-legend" aria-hidden="true"><span id="legendPicked" hidden><i style="background:#173e47;outline:2px solid #ffc94d"></i>你選的攤位</span><span><i style="background:#ea5545"></i>今天有資料的攤位</span></div>
           <div class="mini-map" id="miniMap" hidden aria-hidden="true"><svg viewBox="130 80 1080 1460" preserveAspectRatio="none"><image href="設計/最新地圖.jpg" x="0" y="0" width="1359" height="1700" preserveAspectRatio="none"/><rect id="miniView" fill="#173e4722" stroke="#173e47" stroke-width="10"/><circle id="miniDot" r="60" fill="#d63a2b" stroke="#fff" stroke-width="16"/></svg></div>
           <div class="map-selection-badge" id="mapSelectionBadge" hidden></div>
+          <div class="zone-bar" id="zoneBar" hidden><button type="button" id="zoneBack">← 全部分區</button><strong id="zoneBarName"></strong></div>
           <div class="facility-info" id="facilityInfo" hidden></div>
         </div>
         <div class="map-tools" aria-label="地圖縮放控制"><button id="zoomIn" type="button" aria-label="放大地圖">＋</button><button id="zoomOut" type="button" aria-label="縮小地圖">−</button><button id="zoomReset" type="button" aria-label="重設地圖大小">↺</button><button id="locateMe" type="button" aria-label="顯示我的位置" title="我的位置">◎</button></div>
@@ -247,9 +256,9 @@
     const areaColors = { '美食區': '#ea5445', '百貨區': '#016d82', '美食特區': '#bd2746', '遊戲區': '#f18c25' };
     const zoneCopy = {
       plaza: ['花園廣場（街頭藝人區）', '位於遊戲區東側、2 號出入口旁，是街頭藝人表演區。'],
-      food: ['美食區', '最新地圖標示的美食區。格位顏色依 layout.json 的分區資料呈現。'],
-      goods: ['百貨區', '最新地圖標示的百貨區。格位顏色依 layout.json 的分區資料呈現。'],
-      game: ['遊戲區', '最新地圖標示的遊戲區。格位顏色依 layout.json 的分區資料呈現。'],
+      food: ['美食區', '小吃、飲料、甜點都在這裡，從和緯路一路到 2 號出入口。'],
+      goods: ['百貨區', '服飾、配件、生活雜貨，靠 4 號出入口這一側。'],
+      game: ['遊戲區', '套圈圈、射氣球等遊戲攤，靠 3 號出入口。'],
       signature: ['美食特區', '位於百貨區西側的美食特區。']
     };
     const zoneHotspots = [
@@ -338,17 +347,18 @@
         const dayMatch = Array.isArray(vendor.days) && vendor.days.includes(state.day);
         const categoryMatch = state.category === '全部' || vendor.category === state.category;
         const searchable = `${safeText(vendor.name)} ${safeText(vendor.products)}`.toLocaleLowerCase();
-        return dayMatch && categoryMatch && (!query || searchable.includes(query));
+        const zoneMatch = !state.zoomZone || validKeys(vendor).some(key => (state.layoutByKey.get(key) || {}).area === ZONE_AREA[state.zoomZone]);
+        return dayMatch && categoryMatch && zoneMatch && (!query || searchable.includes(query));
       });
     }
     function renderVendors() {
       const results = byId('results'); const vendors = currentVendors(); results.replaceChildren();
-      byId('results-title').textContent = `${state.day}有擺的${state.usingSampleData ? '範例' : ''}攤位`;
+      byId('results-title').textContent = `${state.zoomZone ? zoneCopy[state.zoomZone][0].replace(/（.*）/, '') + '・' : ''}${state.day}有擺的${state.usingSampleData ? '範例' : ''}攤位`;
       byId('dataNotice').textContent = state.usingSampleData ? '目前顯示範例資料' : '';
       byId('resultCount').textContent = `${vendors.length} 攤`;
       const more = byId('showMore'); more.hidden = true;
       if (!vendors.length) {
-        const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = state.usingSampleData ? '這個條件目前沒有範例資料，試試別的星期或分類。' : '這個條件目前沒有符合的攤商，試試別的星期或分類。'; results.append(empty);
+        const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = state.zoomZone === 'plaza' ? '花園廣場是街頭藝人表演區，沒有攤位，歡迎來看表演！' : state.usingSampleData ? '這個條件目前沒有範例資料，試試別的星期或分類。' : '這個條件目前沒有符合的攤商，試試別的星期或分類。'; results.append(empty);
         renderStalls(); return;
       }
       const visible = state.showAll ? vendors : vendors.slice(0, state.visibleLimit);
@@ -397,6 +407,7 @@
     byId('detailClose').addEventListener('click', () => byId('detailCard').classList.remove('visible'));
     byId('searchInput').addEventListener('input', event => {
       byId('searchClear').hidden = !event.currentTarget.value;
+      if (state.zoomZone) exitZone(false);
       state.query = event.currentTarget.value; state.visibleLimit = 12; state.showAll = false; state.selectedKey = null; state.selectedKeys.clear();
       byId('detailCard').classList.remove('visible'); renderVendors();
     });
@@ -409,6 +420,45 @@
       document.querySelectorAll('.map-zone').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.zone === zone)));
       document.querySelectorAll('[data-zone-shortcut]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.zoneShortcut === zone)));
       byId('zoneTitle').textContent = copy[0]; byId('zoneDescription').textContent = copy[1]; byId('zoneInfo').classList.add('visible');
+      enterZone(zone);
+    }
+    const ZONE_AREA = { food: '美食區', goods: '百貨區', signature: '美食特區', game: '遊戲區', plaza: null };
+    function zoneBox(zone) {
+      const hot = zoneHotspots.find(item => item[0] === zone); if (!hot) return null;
+      const nums = hot[1].match(/-?\d+(\.\d+)?/g).map(Number); const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
+      return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    }
+    let zoomAnim = null;
+    function animateTo(target) {
+      if (zoomAnim) cancelAnimationFrame(zoomAnim);
+      const from = { scale: state.scale, x: state.x, y: state.y }, start = performance.now(), dur = 450;
+      const step = now => {
+        const t = Math.min(1, (now - start) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        state.scale = from.scale + (target.scale - from.scale) * e; state.x = from.x + (target.x - from.x) * e; state.y = from.y + (target.y - from.y) * e;
+        applyMapTransform(); if (t < 1) zoomAnim = requestAnimationFrame(step); else { zoomAnim = null; renderStalls(); }
+      };
+      zoomAnim = requestAnimationFrame(step);
+    }
+    function enterZone(zone) {
+      const box = zoneBox(zone); if (!box) return; state.zoomZone = zone;
+      state.selectedKey = null; state.selectedKeys.clear(); state.selectedName = ''; byId('detailCard').classList.remove('visible');
+      const width = stage.clientWidth, height = stage.clientHeight, unit = width / 1080, pad = 40;
+      const scale = clamp(Math.min(width / ((box.maxX - box.minX + pad * 2) * unit), height / ((box.maxY - box.minY + pad * 2) * unit)), 1, 4);
+      const cx = (box.minX + box.maxX) / 2, cy = (box.minY + box.maxY) / 2;
+      const target = { scale, x: scale * (width / 2 - (cx - 130) * unit), y: scale * (height / 2 - (cy - 80) * unit) };
+      stage.classList.add('zone-mode'); byId('zoneBar').hidden = false; byId('zoneBarName').textContent = zoneCopy[zone][0];
+      markZoneStalls(); state.visibleLimit = 12; state.showAll = false; renderVendors(); animateTo(target);
+    }
+    function markZoneStalls() {
+      const area = state.zoomZone ? ZONE_AREA[state.zoomZone] : undefined;
+      byId('stallLayer').querySelectorAll('.stall-cell').forEach(p => p.classList.toggle('out-zone', !!state.zoomZone && p.dataset.area !== area));
+    }
+    function exitZone(animate = true) {
+      if (!state.zoomZone) return; state.zoomZone = null;
+      stage.classList.remove('zone-mode'); byId('zoneBar').hidden = true;
+      document.querySelectorAll('.map-zone, [data-zone-shortcut]').forEach(item => item.setAttribute('aria-pressed', 'false'));
+      byId('zoneInfo').classList.remove('visible'); markZoneStalls(); renderVendors();
+      if (animate) animateTo({ scale: 1, x: 0, y: 0 });
     }
     function createZoneHotspots() {
       const layer = byId('zoneLayer'); layer.replaceChildren();
@@ -471,7 +521,7 @@
       const fragment = document.createDocumentFragment();
       state.layoutStalls.forEach(stall => {
         if (!Array.isArray(stall.map) || stall.map.length < 3) return;
-        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); polygon.classList.add('stall-cell'); polygon.dataset.stallKey = stall.key;
+        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); polygon.classList.add('stall-cell'); polygon.dataset.stallKey = stall.key; polygon.dataset.area = stall.area || '';
         polygon.setAttribute('points', stall.map.map(point => `${point[0]},${point[1]}`).join(' ')); polygon.setAttribute('fill', areaColors[stall.area] || '#8c978e');
         polygon.setAttribute('stroke', '#fff');
         const title = document.createElementNS('http://www.w3.org/2000/svg', 'title'); title.textContent = formatStall(stall.key); polygon.append(title);
@@ -611,7 +661,8 @@
     });
     byId('zoomIn').addEventListener('click', () => changeZoom(1));
     byId('zoomOut').addEventListener('click', () => changeZoom(-1));
-    byId('zoomReset').addEventListener('click', () => { state.scale = 1; state.x = state.y = 0; applyMapTransform(); });
+    byId('zoomReset').addEventListener('click', () => { if (state.zoomZone) { exitZone(); return; } state.scale = 1; state.x = state.y = 0; applyMapTransform(); });
+    byId('zoneBack').addEventListener('click', () => exitZone());
     const pointers = new Map(); let dragStart = null; let pinchStart = null;
     stage.addEventListener('pointerdown', event => {
       if (event.target.closest('.map-tools')) return;
